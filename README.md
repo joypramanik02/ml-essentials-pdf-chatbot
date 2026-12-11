@@ -40,8 +40,8 @@ because the task brief asks for one; the app never reads it.
 ## Main choices
 
 - **No LLM, no embeddings API.** Retrieval is local TF-IDF (scikit-learn) over
-  the 135 chunks extracted from the PDF in step 1 (`chunks.json`, see
-  `work/EXTRACTION_REPORT.md` in the task folder). Answers are **extractive**:
+  the 135 chunks extracted from the PDF in step 1 (`chunks.json`).
+  Answers are **extractive**:
   the most relevant sentence(s)/line(s) of the retrieved chunk, copied verbatim.
   Nothing is generated, so nothing can be invented.
 - **Maths in Python, never in text.** The house-price model (p. 16), fraud
@@ -66,7 +66,6 @@ because the task brief asks for one; the app never reads it.
 | `TEST_REPORT.md` | 20 test questions, results, 3 real mistakes |
 | `ARCHITECTURE.md` | Pipeline and design decisions |
 | `AI_USAGE.md` | Honest record of what AI did and did not do |
-| `HOW_IT_WORKS_BANGLISH.md` | Plain-Banglish explainer for the demo |
 | `.env.example` | No key needed; placeholder only |
 
 ## Test result
