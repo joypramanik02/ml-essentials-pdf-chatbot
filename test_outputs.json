@@ -1,0 +1,314 @@
+[
+  {
+    "id": 1,
+    "type": "table",
+    "question": "Which algorithms are slow to scale to big data?",
+    "expected": "k-NN and kernel SVM (Table A.1.1, p. 47)",
+    "actual": {
+      "answer": "Table A.1.1. A practical guide to the algorithms in this book. Algorithm               Interpret-    Needs          Scales to     Best suited for ability       scaling        big data k-nearest neigh-        medium        yes            slow          small, low-dimensional bours                                                              data Kernel SVM              low           yes            slow          medium-sized,         high-",
+      "sources": [
+        {
+          "section": "A.1 Algorithm Selection Guide",
+          "page": 47,
+          "type": "table",
+          "label": "Table A.1.1"
+        }
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "type": "figure",
+    "question": "Loan tree: income above 40k, debt ratio 0.5. Approve?",
+    "expected": "No, reject (Figure 7.1.1, p. 33)",
+    "actual": {
+      "answer": "No, reject. Following the tree in Figure 7.1.1: income above 40k → yes, then debt ratio above 0.45? 0.5 > 0.45, so yes → Reject.",
+      "sources": [
+        {
+          "section": "7.1 Decision Trees",
+          "page": 33,
+          "type": "figure",
+          "label": "Figure 7.1.1"
+        }
+      ]
+    }
+  },
+  {
+    "id": 3,
+    "type": "calculation",
+    "question": "House-price model: 70 m², 5 years old. What is the price?",
+    "expected": "$179,500: 40 + 2.1×70 − 1.5×5 (p. 16)",
+    "actual": {
+      "answer": "Using the fitted model from the book (price in thousands of dollars = 40 + 2.1 × area − 1.5 × age): 40 + 2.1 × 70 − 1.5 × 5 = 179.5 thousand dollars, so $179,500.",
+      "sources": [
+        {
+          "section": "3.2 Fitting by Least Squares",
+          "page": 16,
+          "type": "formula",
+          "label": "Worked Example: Reading a fitted model"
+        }
+      ]
+    }
+  },
+  {
+    "id": 4,
+    "type": "table",
+    "question": "Does ridge regression set weights to exactly zero?",
+    "expected": "No, only lasso does (Table 3.5.1, p. 18)",
+    "actual": {
+      "answer": "Ridge regression. Ridge regression adds a penalty proportional to the sum of the squared weights. It shrinks all weights smoothly towards zero, stabilises the model when features are strongly correlated, but rarely sets any weight exactly to zero.",
+      "sources": [
+        {
+          "section": "3.5 Regularisation",
+          "page": 17,
+          "type": "text",
+          "label": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": 5,
+    "type": "text",
+    "question": "What is machine learning?",
+    "expected": "Algorithms that improve performance on a task by learning from data (Definition 1.1.1, p. 5)",
+    "actual": {
+      "answer": "Definition 1.1.1 (Machine learning). Machine learning is the field of computer science concerned with algorithms that improve their performance on a task by learning from data, rather than by following decision rules written explicitly by a programmer. A model is the learned object that a machine learning algorithm produces: a function, rule set or structure that takes the description of a new case as input and returns a prediction, a score or a decision as output.",
+      "sources": [
+        {
+          "section": "1.1 Defining Machine Learning",
+          "page": 5,
+          "type": "text",
+          "label": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "type": "text",
+    "question": "What is overfitting?",
+    "expected": "A model learns the noise/quirks of its training sample; great on training data, worse on new data (Definition 3.3.1, p. 16)",
+    "actual": {
+      "answer": "Definition 3.3.1 (Overfitting). A model overfits when it learns the noise and accidental quirks of its particular training sample along with the real pattern.",
+      "sources": [
+        {
+          "section": "3.3 Flexibility, Underfitting and Overfitting",
+          "page": 16,
+          "type": "text",
+          "label": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": 7,
+    "type": "text",
+    "question": "What is supervised learning?",
+    "expected": "Learning from labelled data (Definition 1.3.1, p. 6)",
+    "actual": {
+      "answer": "Definition 1.3.1 (Supervised learning). Supervised learning is learning from labelled data: the algorithm sees examples together with their correct targets and learns a mapping from features to targets that can be applied to new, unlabelled cases. Self-supervised learning.",
+      "sources": [
+        {
+          "section": "1.3 Types of Learning",
+          "page": 6,
+          "type": "text",
+          "label": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "type": "text",
+    "question": "What is stochastic gradient descent?",
+    "expected": "Estimates the gradient from a single randomly chosen example, making each step far cheaper (p. 13)",
+    "actual": {
+      "answer": "Stochastic and mini-batch gradient descent. Stochastic gradient descent (SGD) estimates the gradient from a single randomly chosen example instead of the whole dataset, making each step far cheaper. Mini-batch gradient descent uses a small random group of examples—typically tens to hundreds—as a compromise between speed and stability.",
+      "sources": [
+        {
+          "section": "2.3 Optimisation",
+          "page": 13,
+          "type": "text",
+          "label": ""
+        }
+      ]
+    }
+  },
+  {
+    "id": 9,
+    "type": "table",
+    "question": "Which distance measure is used for documents and word embeddings?",
+    "expected": "Cosine distance (Table 6.1.1, p. 30)",
+    "actual": {
+      "answer": "Table 6.1.1. Common distance measures and where they are used. Distance             Idea                                  Typical use Euclidean            straight-line distance                continuous measurements Cosine               difference in direction only          documents, word and im- age embeddings",
+      "sources": [
+        {
+          "section": "6.1 k-Nearest Neighbours",
+          "page": 30,
+          "type": "table",
+          "label": "Table 6.1.1"
+        }
+      ]
+    }
+  },
+  {
+    "id": 10,
+    "type": "table",
+    "question": "Bagging or boosting — which one mainly reduces variance?",
+    "expected": "Bagging / random forest (Table 7.2.1, p. 35)",
+    "actual": {
+      "answer": "Table 7.2.1. Bagging versus boosting. Bagging / random forest                Gradient boosting Mainly reduces             variance                               bias",
+      "sources": [
+        {
+          "section": "7.2 Ensemble Methods",
+          "page": 35,
+          "type": "table",
+          "label": "Table 7.2.1"
+        }
+      ]
+    }
+  },
+  {
+    "id": 11,
+    "type": "figure",
+    "question": "In Figure 3.3.1, which polynomial degree overfits the wave data?",
+    "expected": "Degree 12 (Figure 3.3.1, p. 17)",
+    "actual": {
+      "answer": "Figure 3.3.1. Polynomial regression of increasing degree. The dashed curve is the true underlying pattern. [Mentioned in the surrounding text: 4 T HE B IAS –VARIANCE T RADE - OFF         13     Figure 3.3.1 illustrates both failures on 15 noisy samples of a wave.] Visual description (read from the figure image in the book): Three panels show the same 15 noisy samples of a wave (blue dots; the dashed grey curve is the true underlying pattern; the orange curve is the fitted model; x runs 0 to 1, y runs -1 to 1). Degree 1 (underfit) is a straight line that cannot follow the wave. Degree 3 (good fit) is a gentle curve that follows the wave closely. Degree 12 (overfit) is a wildly swinging curve that passes through nearly every point but shoots far above and below the true wave between points.",
+      "sources": [
+        {
+          "section": "3.3 Flexibility, Underfitting and Overfitting",
+          "page": 17,
+          "type": "figure",
+          "label": "Figure 3.3.1"
+        }
+      ]
+    }
+  },
+  {
+    "id": 12,
+    "type": "figure",
+    "question": "How is the cross-validation score computed in five-fold cross-validation?",
+    "expected": "Average of the five scores (Figure 5.2.1, p. 25)",
+    "actual": {
+      "answer": "Figure 5.2.1. Five-fold cross-validation. Every example is used for validation exactly once. training fold              validation fold Round 1                                                                score 1 Round 2                                                                score 2 Cross-validation score = average of the five scores [Mentioned in the surrounding text: 3 M EASURING C LASSIFICATION P ERFORMANCE        21                               training fold              validation fold             Round 1                                                                score 1             Round 2                                                                score 2             Round 3                                                                score 3             Round 4                                                                score 4             Round 5                                                                score 5                              Cross-validation score = average of the five scores      Figure 5.2.1.]",
+      "sources": [
+        {
+          "section": "5.2 Cross-Validation",
+          "page": 25,
+          "type": "figure",
+          "label": "Figure 5.2.1"
+        }
+      ]
+    }
+  },
+  {
+    "id": 13,
+    "type": "figure",
+    "question": "What does the widening gap between training and validation loss signal?",
+    "expected": "Overfitting (Figure 5.5.1, p. 27)",
+    "actual": {
+      "answer": "Figure 5.5.1. Training and validation loss during training. The widening gap after the dashed line signals overfitting. 1.2                                              Training loss Validation loss Loss",
+      "sources": [
+        {
+          "section": "5.5 Diagnosing Problems",
+          "page": 27,
+          "type": "figure",
+          "label": "Figure 5.5.1"
+        }
+      ]
+    }
+  },
+  {
+    "id": 14,
+    "type": "calculation",
+    "question": "House-price model: 100 m², 20 years old. What is the price?",
+    "expected": "$220,000 (the book's own worked example, p. 16)",
+    "actual": {
+      "answer": "Using the fitted model from the book (price in thousands of dollars = 40 + 2.1 × area − 1.5 × age): 40 + 2.1 × 100 − 1.5 × 20 = 220 thousand dollars, so $220,000.",
+      "sources": [
+        {
+          "section": "3.2 Fitting by Least Squares",
+          "page": 16,
+          "type": "formula",
+          "label": "Worked Example: Reading a fitted model"
+        }
+      ]
+    }
+  },
+  {
+    "id": 15,
+    "type": "calculation",
+    "question": "House-price model: 120 m², 10 years old. What is the price?",
+    "expected": "$277,000: 40 + 2.1×120 − 1.5×10 (p. 16)",
+    "actual": {
+      "answer": "Using the fitted model from the book (price in thousands of dollars = 40 + 2.1 × area − 1.5 × age): 40 + 2.1 × 120 − 1.5 × 10 = 277 thousand dollars, so $277,000.",
+      "sources": [
+        {
+          "section": "3.2 Fitting by Least Squares",
+          "page": 16,
+          "type": "formula",
+          "label": "Worked Example: Reading a fitted model"
+        }
+      ]
+    }
+  },
+  {
+    "id": 16,
+    "type": "calculation",
+    "question": "A fraud detector flags 120 transactions and 80 of them are truly fraudulent. What is its precision?",
+    "expected": "66.7% (80/120, worked example p. 26)",
+    "actual": {
+      "answer": "Precision = TP / (TP + FP) = 80 / 120 = 66.7%. That is, 66.7% of the flagged transactions are truly fraudulent.",
+      "sources": [
+        {
+          "section": "5.3 Measuring Classification Performance",
+          "page": 26,
+          "type": "formula",
+          "label": "Worked Example: Why accuracy can mislead"
+        }
+      ]
+    }
+  },
+  {
+    "id": 17,
+    "type": "not-in-book",
+    "question": "What is the capital of Bangladesh?",
+    "expected": "I don't know",
+    "actual": {
+      "answer": "I don't know",
+      "sources": []
+    }
+  },
+  {
+    "id": 18,
+    "type": "not-in-book",
+    "question": "How do I bake a chocolate cake?",
+    "expected": "I don't know",
+    "actual": {
+      "answer": "I don't know",
+      "sources": []
+    }
+  },
+  {
+    "id": 19,
+    "type": "not-in-book",
+    "question": "Who won the 2026 FIFA World Cup?",
+    "expected": "I don't know",
+    "actual": {
+      "answer": "I don't know",
+      "sources": []
+    }
+  },
+  {
+    "id": 20,
+    "type": "not-in-book",
+    "question": "What is the best programming language for web development in 2026?",
+    "expected": "I don't know",
+    "actual": {
+      "answer": "I don't know",
+      "sources": []
+    }
+  }
+]
