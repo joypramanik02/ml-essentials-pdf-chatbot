@@ -56,13 +56,19 @@
     "question": "Does ridge regression set weights to exactly zero?",
     "expected": "No, only lasso does (Table 3.5.1, p. 18)",
     "actual": {
-      "answer": "Ridge regression. Ridge regression adds a penalty proportional to the sum of the squared weights. It shrinks all weights smoothly towards zero, stabilises the model when features are strongly correlated, but rarely sets any weight exactly to zero.",
+      "answer": "Ridge regression. Ridge regression adds a penalty proportional to the sum of the squared weights. It shrinks all weights smoothly towards zero, stabilises the model when features are strongly correlated, but rarely sets any weight exactly to zero.\n\nFrom Table 3.5.1: Table 3.5.1. Ordinary, ridge and lasso regression compared. Ordinary least squares         Ridge                 Lasso Penalty on weights                        none             sum of squares    sum of absolute values Sets weights exactly to zero               no                    no                    yes",
       "sources": [
         {
           "section": "3.5 Regularisation",
           "page": 17,
           "type": "text",
           "label": ""
+        },
+        {
+          "section": "3.5 Regularisation",
+          "page": 18,
+          "type": "table",
+          "label": "Table 3.5.1"
         }
       ]
     }

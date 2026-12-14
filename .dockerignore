@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+.git/
+.github/
+*.md
+test_outputs.json
+run_tests.py
+.env

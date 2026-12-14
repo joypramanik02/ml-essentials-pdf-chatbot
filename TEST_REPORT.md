@@ -1,6 +1,6 @@
 # TEST_REPORT.md — NidusLab PDF chatbot
 
-Tested **10 Dec 2026, night**, against the live server (`uvicorn main:app --port 8000`,
+First tested **10 Dec 2026, night**; re-run **14 Dec 2026** after the supporting-evidence fix below (only #4 changed), against the live server (`uvicorn main:app --port 8000`,
 `run_tests.py`, raw outputs saved in `test_outputs.json`). Every question below was run
 for real over HTTP; nothing below is hand-written. Verdicts are strict: an answer counts
 as correct only if it contains the expected fact **and** cites the expected source.
@@ -13,7 +13,7 @@ as correct only if it contains the expected fact **and** cites the expected sour
 | 1 | table | Which algorithms are slow to scale to big data? | k-NN and kernel SVM (Table A.1.1, p. 47) | Table A.1.1. A practical guide to the algorithms in this book. Algorithm               Interpret-    Needs          Scales to     Best suited for ability       scaling        big data k-nearest neigh-        medium        yes            slow          small, low-dimensional bours                                                              data Kernel SVM              low           yes            slow          medium-sized,         high- | table p.47 (Table A.1.1) | ✅ |
 | 2 | figure | Loan tree: income above 40k, debt ratio 0.5. Approve? | No, reject (Figure 7.1.1, p. 33) | No, reject. Following the tree in Figure 7.1.1: income above 40k → yes, then debt ratio above 0.45? 0.5 > 0.45, so yes → Reject. | figure p.33 (Figure 7.1.1) | ✅ |
 | 3 | calculation | House-price model: 70 m², 5 years old. What is the price? | $179,500: 40 + 2.1×70 − 1.5×5 (p. 16) | Using the fitted model from the book (price in thousands of dollars = 40 + 2.1 × area − 1.5 × age): 40 + 2.1 × 70 − 1.5 × 5 = 179.5 thousand dollars, so $179,500. | formula p.16 (Worked Example: Reading a fitted model) | ✅ |
-| 4 | table | Does ridge regression set weights to exactly zero? | No, only lasso does (Table 3.5.1, p. 18) | Ridge regression. Ridge regression adds a penalty proportional to the sum of the squared weights. It shrinks all weights smoothly towards zero, stabilises the model when features are strongly correlated, but rarely sets any weight exactly to zero. | text p.17 | ❌ |
+| 4 | table | Does ridge regression set weights to exactly zero? | No, only lasso does (Table 3.5.1, p. 18) | Ridge regression. Ridge regression adds a penalty proportional to the sum of the squared weights. It shrinks all weights smoothly towards zero, stabilises the model when features are strongly correlated, but rarely sets any weight exactly to zero.  From Table 3.5.1: Table 3.5.1. Ordinary, ridge and lasso regression compared. Ordinary least squares         Ridge                 Lasso Penalty on weights                        none             sum of squares    sum of absolute values Sets weights exactly to zero               no                    no                    yes | text p.17 + table p.18 (Table 3.5.1) | ✅ |
 | 5 | text | What is machine learning? | Algorithms that improve performance on a task by learning from data (Definition 1.1.1, p. 5) | Definition 1.1.1 (Machine learning). Machine learning is the field of computer science concerned with algorithms that improve their performance on a task by learning from data, rather than by following decision rules written explicitly by a programmer. A model is the learned object that a machine learning algorithm produces: a function, rule set or structure that takes the description of a new case as input and returns a prediction, a score or a decision as output. | text p.5 | ✅ |
 | 6 | text | What is overfitting? | A model learns the noise/quirks of its training sample; great on training data, worse on new data (Definition 3.3.1, p. 16) | Definition 3.3.1 (Overfitting). A model overfits when it learns the noise and accidental quirks of its particular training sample along with the real pattern. | text p.16 | ✅ |
 | 7 | text | What is supervised learning? | Learning from labelled data (Definition 1.3.1, p. 6) | Definition 1.3.1 (Supervised learning). Supervised learning is learning from labelled data: the algorithm sees examples together with their correct targets and learns a mapping from features to targets that can be applied to new, unlabelled cases. Self-supervised learning. | text p.6 | ✅ |
@@ -33,18 +33,17 @@ as correct only if it contains the expected fact **and** cites the expected sour
 
 ## Score
 
-- **Total: 19 / 20**
-- Text: 4/4, Table: 3/4, Figure: 4/4, Calculation: 4/4, Not-in-book: 4/4
-- The one failure is #4 (see mistake 1 below).
+- **Total: 20 / 20** (14 Dec 2026 re-run; the original 10 Dec run was 19/20)
+- Text: 4/4, Table: 4/4, Figure: 4/4, Calculation: 4/4, Not-in-book: 4/4
 - No HTTP errors in the final run (0 × 500). Empty question returns 400 (verified separately with curl).
 ## 3 mistakes (all real, observed in this run)
 
-### 1. #4 — Ridge question: right idea, wrong citation, incomplete answer
+### 1. #4 — Ridge question: right idea, wrong citation, incomplete answer — FIXED 14 Dec 2026
 - **Question:** "Does ridge regression set weights to exactly zero?"
 - **Expected:** No, only lasso does (Table 3.5.1, p. 18).
 - **Tool said:** "Ridge regression adds a penalty proportional to the sum of the squared weights. It shrinks all weights smoothly towards zero, stabilises the model when features are strongly correlated, but rarely sets any weight exactly to zero." — cited §3.5 text, p. 17.
 - **Why:** the prose paragraph in §3.5 shares more words with the question than the table does, so TF-IDF ranks it first. The table itself never says "ridge" in a sentence — "Ridge" only appears as a column header — and reading the answer out of the table would need column parsing ("Sets weights exactly to zero: no | no | yes"), which this extractor does not do. So the tool answers the "No" half correctly but never names lasso and cites the wrong source.
-- **Fix (not done yet):** teach the table extractor to read the row label plus the column header, or add a rule that prefers table chunks when the question matches a table row label.
+- **Fix (done 14 Dec 2026):** supporting-evidence rule in `main.py` — when the runner-up chunk is a table/figure from the same section scoring ≥60% of the winner, its best lines are appended and it is cited as a second source. #4 now answers from §3.5 prose **and** Table 3.5.1 ("Sets weights exactly to zero: no | no | yes"), so lasso is named and the table is cited. Verified: the other 19 outputs are byte-identical to the 10 Dec run; the rule fires only on #4 in this test set.
 
 ### 2. #6 — Overfitting definition cut in half
 - **Question:** "What is overfitting?"
@@ -67,4 +66,4 @@ as correct only if it contains the expected fact **and** cites the expected sour
 - **Threshold is thin.** The "I don't know" cut-off (raw cosine 0.12) was tuned on these 20 questions. The closest out-of-book question (#19, FIFA World Cup) scores 0.115 — only 0.005 below the line. A differently worded out-of-book question could slip through and get a wrong-but-confident answer. A bigger test set would be needed to set this properly.
 - **Maths only works for the patterns it knows.** House price (area + age), fraud precision/recall, and the loan tree are hand-written parsers over the book's worked examples. Any other calculation question (e.g. the Bayes medical-test example on p. 11) falls back to plain retrieval and will likely return the example's text instead of a computed number.
 - **The loan-tree handler only covers the income-above-40k branch.** If income is below 40k, the tree needs the guarantor answer, which the question usually does not give — the handler then returns nothing and retrieval takes over.
-- **Only the single best chunk is cited.** If an answer genuinely needs two chunks, the second one is not shown.
+- **At most two chunks are cited.** The best chunk, plus a same-section table/figure when it scores ≥60% of the winner (supporting-evidence rule). Answers needing two prose chunks still show only one.

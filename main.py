@@ -21,6 +21,7 @@ import re
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
@@ -363,6 +364,174 @@ def _loan_tree(question: str) -> AskResponse | None:
 
 
 # ------------------------------------------------------------------- routes
+# ------------------------------------------------------------------ web UI
+# Single-page chat interface, fully inline (no external assets/CDN),
+# so the whole app still works offline. The API below is unchanged.
+INDEX_HTML = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ML Essentials PDF Chatbot</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         background: #eef2f7; color: #1f2937; display: flex; flex-direction: column;
+         height: 100dvh; }
+  header { background: #0f2a44; color: #fff; padding: 16px 20px; flex-shrink: 0; }
+  header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: .2px; }
+  header p { font-size: .82rem; color: #b9c9dc; margin-top: 3px; }
+  header .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+                background: #34d399; margin-right: 6px; vertical-align: 1px; }
+  #chat { flex: 1; overflow-y: auto; padding: 20px 16px; }
+  .wrap { max-width: 760px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  .msg { max-width: 85%; padding: 12px 16px; border-radius: 16px; line-height: 1.55;
+         font-size: .95rem; white-space: pre-wrap; word-wrap: break-word;
+         box-shadow: 0 1px 3px rgba(15,42,68,.10); }
+  .user { align-self: flex-end; background: #0f2a44; color: #fff; border-bottom-right-radius: 4px; }
+  .bot { align-self: flex-start; background: #fff; border-bottom-left-radius: 4px; }
+  .bot.unknown { color: #6b7280; font-style: italic; }
+  .sources { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge { font-size: .72rem; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+           background: #e0ecf7; color: #0f2a44; border: 1px solid #bcd3ea; }
+  .badge.type-table { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+  .badge.type-figure { background: #ede9fe; border-color: #c4b5fd; color: #5b21b6; }
+  .badge.type-formula { background: #dcfce7; border-color: #86efac; color: #166534; }
+  .typing span { display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+                 background: #9ca3af; margin-right: 4px; animation: blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .2s; }
+  .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+  #chips { flex-shrink: 0; padding: 10px 16px 4px; }
+  #chips .wrap { flex-direction: row; flex-wrap: wrap; gap: 8px; }
+  .chip { font-size: .8rem; padding: 7px 13px; border-radius: 999px; cursor: pointer;
+          background: #fff; color: #0f2a44; border: 1px solid #bcd3ea; transition: background .15s; }
+  .chip:hover { background: #e0ecf7; }
+  form { flex-shrink: 0; padding: 12px 16px 18px; }
+  form .wrap { flex-direction: row; gap: 10px; }
+  input { flex: 1; padding: 13px 16px; font-size: .95rem; border: 1px solid #cbd5e1;
+          border-radius: 12px; outline: none; background: #fff; min-width: 0; }
+  input:focus { border-color: #0f2a44; box-shadow: 0 0 0 3px rgba(15,42,68,.15); }
+  button { padding: 13px 22px; font-size: .95rem; font-weight: 600; border: none;
+           border-radius: 12px; background: #0e7c7b; color: #fff; cursor: pointer; }
+  button:hover { background: #0a6363; }
+  button:disabled { background: #9ca3af; cursor: wait; }
+  footer { flex-shrink: 0; text-align: center; font-size: .75rem; color: #6b7280; padding: 0 16px 12px; }
+  @media (max-width: 560px) {
+    .msg { max-width: 94%; }
+    header h1 { font-size: 1rem; }
+    button { padding: 13px 16px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap" style="gap:0">
+    <h1>ML Essentials PDF Chatbot</h1>
+    <p><span class="dot"></span>Answers only from <em>Machine Learning Essentials</em> (48 pages) — with citations. No LLM, runs offline.</p>
+  </div>
+</header>
+
+<div id="chat"><div class="wrap" id="messages">
+  <div class="msg bot">Assalamu alaikum! Ask me anything from the book — definitions, tables, figures, or calculations. If the book doesn't cover it, I'll honestly say "I don't know". Try a sample question below.</div>
+</div></div>
+
+<div id="chips"><div class="wrap" id="chipRow"></div></div>
+
+<form id="askForm"><div class="wrap">
+  <input id="question" type="text" placeholder="Ask a question from the book…" autocomplete="off" autofocus>
+  <button id="sendBtn" type="submit">Ask</button>
+</div></form>
+
+<footer>Built by Joy Pramanik · TF-IDF retrieval + extractive answers · every answer cites its page</footer>
+
+<script>
+const SAMPLES = [
+  "Which algorithms are slow to scale to big data?",
+  "Does ridge regression set weights to exactly zero?",
+  "What is overfitting?",
+  "House-price model: 70 m², 5 years old. What is the price?",
+  "Loan tree: income above 40k, debt ratio 0.5. Approve?",
+  "What is the capital of Bangladesh?"
+];
+const messages = document.getElementById('messages');
+const chat = document.getElementById('chat');
+const input = document.getElementById('question');
+const btn = document.getElementById('sendBtn');
+
+const chipRow = document.getElementById('chipRow');
+SAMPLES.forEach(q => {
+  const c = document.createElement('button');
+  c.type = 'button'; c.className = 'chip'; c.textContent = q;
+  c.onclick = () => { input.value = q; ask(); };
+  chipRow.appendChild(c);
+});
+
+function addMsg(text, cls) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls;
+  d.textContent = text;
+  messages.appendChild(d);
+  chat.scrollTop = chat.scrollHeight;
+  return d;
+}
+
+function addSources(bubble, sources) {
+  if (!sources || !sources.length) return;
+  const row = document.createElement('div');
+  row.className = 'sources';
+  sources.forEach(s => {
+    const b = document.createElement('span');
+    b.className = 'badge type-' + s.type;
+    b.textContent = (s.label ? s.label + ' · ' : '') + s.section + ' · p. ' + s.page + ' · ' + s.type;
+    row.appendChild(b);
+  });
+  bubble.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+async function ask() {
+  const q = input.value.trim();
+  if (!q) return;
+  addMsg(q, 'user');
+  input.value = '';
+  btn.disabled = true;
+  const typing = addMsg('', 'bot typing');
+  typing.innerHTML = '<span></span><span></span><span></span>';
+  try {
+    const res = await fetch('/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q })
+    });
+    const data = await res.json();
+    typing.remove();
+    if (!res.ok) {
+      addMsg(data.detail || 'Something went wrong. Please try again.', 'bot unknown');
+    } else {
+      const bubble = addMsg(data.answer, 'bot' + (data.answer === "I don't know" ? ' unknown' : ''));
+      addSources(bubble, data.sources);
+    }
+  } catch (e) {
+    typing.remove();
+    addMsg('Could not reach the server. Is it running?', 'bot unknown');
+  } finally {
+    btn.disabled = false;
+    input.focus();
+  }
+}
+
+document.getElementById('askForm').addEventListener('submit', e => { e.preventDefault(); ask(); });
+</script>
+</body>
+</html>
+"""
+
+
+@app.get("/", response_class=HTMLResponse)
+def index():
+    return INDEX_HTML
+
 @app.get("/health")
 def health():
     return {"status": "ok", "chunks": len(CHUNKS)}
@@ -381,7 +550,7 @@ def ask(req: AskRequest):
             return result
 
     # 2. TF-IDF retrieval over the book chunks.
-    ranked, max_raw = _retrieve(question, top_n=1)
+    ranked, max_raw = _retrieve(question, top_n=3)
     chunk, score = ranked[0]
     if max_raw < SIMILARITY_THRESHOLD:
         return AskResponse(answer="I don't know", sources=[])
@@ -390,7 +559,28 @@ def ask(req: AskRequest):
     answer = _extractive_answer(question, chunk)
     if not answer:
         return AskResponse(answer="I don't know", sources=[])
-    return AskResponse(answer=answer, sources=[_source_of(chunk)])
+    sources = [_source_of(chunk)]
+
+    # 4. Supporting evidence: when the runner-up chunk is a table/figure from
+    #    the SAME section and scores at least 60% of the winner, append its
+    #    best lines and cite it too. Prose often states a fact while the
+    #    section's comparison table shows the full picture (e.g. ridge vs
+    #    lasso in Table 3.5.1) — showing both is more useful and still
+    #    fully extractive. On the 20-question test set this fires once.
+    if len(ranked) > 1:
+        support, support_score = ranked[1]
+        if (
+            support.get("type") in ("table", "figure")
+            and support.get("section") == chunk.get("section")
+            and score > 0
+            and support_score >= 0.6 * score
+        ):
+            extra = _extractive_answer(question, support, max_chars=500)
+            if extra and extra not in answer:
+                label = support.get("label") or support.get("type", "source")
+                answer = f"{answer}\n\nFrom {label}: {extra}"
+                sources.append(_source_of(support))
+    return AskResponse(answer=answer, sources=sources)
 
 
 if __name__ == "__main__":

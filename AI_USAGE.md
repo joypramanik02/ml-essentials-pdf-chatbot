@@ -60,3 +60,10 @@ requires. Written by Piku (Joy's AI assistant) on the night of 10 Dec 2026.
   500 error; the regex was fixed and the question now returns "No, reject."
   A second crash (variable shadowing in the sentence picker) was caught the
   same way. Both are recorded in TEST_REPORT.md.
+
+## Post-assessment upgrade (14 Dec 2026)
+
+After submitting the assessment, the project was upgraded with AI assistance:
+a web chat UI at `GET /`, a supporting-evidence citation rule (fixing the
+ridge-question table citation, now 20/20 tests), Dockerfile, GitHub Actions
+CI, MIT license, and a rewritten README. Core design unchanged.
